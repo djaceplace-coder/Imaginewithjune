@@ -4,20 +4,70 @@ import { ArrowRight, UserCircle2, Briefcase, Sparkles, Code, Palette, PenTool } 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
 
 export default function Auth() {
   const [step, setStep] = useState(1);
   const [authType, setAuthType] = useState<'signin' | 'signup'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<'user' | 'creator' | 'business'>('creator');
   const [creationIntent, setCreationIntent] = useState<'code' | 'design' | 'copy'>('design');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login } = useAuth(); // kept for backward compatibility if needed, or we just rely on Supabase session
 
-  const handleComplete = () => {
-    // Save creation intent to local storage for the dashboard to pick up
-    localStorage.setItem('junestudios_creation_intent', creationIntent);
-    login(authType === 'signin' ? 'creator' : selectedRole);
-    navigate('/dashboard');
+  const handleAuth = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      if (authType === 'signin') {
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInError) throw signInError;
+        
+        // Fetch profile to get role
+        if (data.user) {
+          const { data: profile } = await supabase.from('profiles').select('role, intent').eq('id', data.user.id).single();
+          login((profile?.role as any) || 'creator');
+        }
+        navigate('/dashboard');
+      } else {
+        const { error: signUpError } = await supabase.auth.signUp({ email, password });
+        if (signUpError) throw signUpError;
+        setStep(2); // move to intent
+      }
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleComplete = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        // Update public.profiles
+        const { error: updateError } = await supabase
+          .from('profiles')
+          .update({ role: selectedRole, intent: creationIntent })
+          .eq('id', user.id);
+          
+        if (updateError) throw updateError;
+      }
+      
+      localStorage.setItem('junestudios_creation_intent', creationIntent);
+      login(selectedRole);
+      navigate('/dashboard');
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -41,41 +91,41 @@ export default function Auth() {
             <h2 className="text-2xl font-bold mb-2 tracking-tight">
               {authType === 'signin' ? 'Welcome back' : 'Join the Network'}
             </h2>
-            <p className="text-white/50 text-sm mb-8">
+            <p className="text-white/50 text-sm mb-6">
               {authType === 'signin' ? 'Enter your credentials to continue.' : 'Create an account to access the matrix.'}
             </p>
+
+            {error && <div className="bg-red-500/10 text-red-500 text-sm p-3 rounded-xl mb-6">{error}</div>}
 
             <div className="space-y-4 mb-8">
               <input 
                 type="text" 
-                placeholder="Email or Phone Number" 
+                placeholder="Email" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30"
               />
               <input 
                 type="password" 
                 placeholder="Password" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30"
               />
-              {authType === 'signin' && (
-                <div className="text-right">
-                  <button className="text-xs text-white/40 hover:text-white transition-colors">
-                    Forgot password?
-                  </button>
-                </div>
-              )}
             </div>
 
             <button 
-              onClick={() => authType === 'signin' ? handleComplete() : setStep(2)}
-              className="w-full py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
+              onClick={handleAuth}
+              disabled={loading}
+              className="w-full py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {authType === 'signin' ? 'Sign In' : 'Continue'} <ArrowRight className="w-4 h-4" />
+              {loading ? 'Processing...' : (authType === 'signin' ? 'Sign In' : 'Continue')} <ArrowRight className="w-4 h-4" />
             </button>
 
             <div className="mt-6 text-center text-sm text-white/50">
               {authType === 'signin' ? "Don't have an account? " : "Already have an account? "}
               <button 
-                onClick={() => { setAuthType(authType === 'signin' ? 'signup' : 'signin'); setStep(1); }}
+                onClick={() => { setAuthType(authType === 'signin' ? 'signup' : 'signin'); setStep(1); setError(null); }}
                 className="text-white hover:underline font-medium"
               >
                 {authType === 'signin' ? 'Sign up' : 'Sign in'}
@@ -113,12 +163,6 @@ export default function Auth() {
 
             <div className="flex gap-3">
               <button 
-                onClick={() => setStep(1)}
-                className="px-4 py-3 rounded-xl border border-white/10 text-white/50 hover:text-white transition-colors"
-              >
-                Back
-              </button>
-              <button 
                 onClick={() => setStep(3)}
                 className="flex-1 py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
               >
@@ -131,9 +175,11 @@ export default function Auth() {
         {step === 3 && authType === 'signup' && (
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
             <h2 className="text-2xl font-bold mb-2 tracking-tight">What to Create?</h2>
-            <p className="text-white/50 text-sm mb-8">
+            <p className="text-white/50 text-sm mb-6">
               What do you want to build first? We'll prioritize these tools.
             </p>
+
+            {error && <div className="bg-red-500/10 text-red-500 text-sm p-3 rounded-xl mb-6">{error}</div>}
 
             <div className="space-y-3 mb-8">
               {[
@@ -164,9 +210,10 @@ export default function Auth() {
               </button>
               <button 
                 onClick={handleComplete}
-                className="flex-1 py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
+                disabled={loading}
+                className="flex-1 py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                Complete Setup <ArrowRight className="w-4 h-4" />
+                {loading ? 'Saving...' : 'Complete Setup'} <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </motion.div>

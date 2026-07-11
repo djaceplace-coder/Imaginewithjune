@@ -98,7 +98,7 @@ export default function Women() {
           <div>
             <h2 className="text-3xl font-serif mb-6 text-[#2D242B]">Instant Brand Tooling</h2>
             <p className="text-gray-600 mb-8 leading-relaxed">
-              Skip the complex image editors. Our Nano Banana-powered Create platform generates cinematic product photos and professional headshots in seconds. Designed specifically to elevate women-led e-commerce and personal brands.
+              Skip the complex image editors. Our June Engine-powered Create platform generates cinematic product photos and professional headshots in seconds. Designed specifically to elevate women-led e-commerce and personal brands.
             </p>
             <div className="space-y-4">
               <div className="flex items-start gap-4">

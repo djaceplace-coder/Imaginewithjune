@@ -94,7 +94,7 @@ export default function Home() {
         <div className="flex w-max animate-[marquee_20s_linear_infinite]">
           {[...Array(2)].map((_, i) => (
             <div key={i} className="flex items-center gap-16 px-8">
-              {['NEXT.JS', 'VERCEL', 'SUPABASE', 'TAILWIND', 'MOTION', 'HUGGING FACE', 'PAYSTACK', 'NANO BANANA'].map((tech) => (
+              {['NEXT.JS', 'VERCEL', 'SUPABASE', 'TAILWIND', 'MOTION', 'HUGGING FACE', 'PAYSTACK', 'JUNE ENGINE'].map((tech) => (
                 <span key={tech} className="text-xl font-mono font-bold text-white/20 tracking-widest">
                   {tech}
                 </span>
@@ -174,7 +174,7 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-6 w-full border-y border-white/10 py-32 bg-white/[0.02]">
          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { icon: <Cpu />, title: "Nano Banana Core", desc: "Local-first AI image generation bypassing costly API boundaries." },
+              { icon: <Cpu />, title: "June Engine Core", desc: "Local-first AI image generation bypassing costly API boundaries." },
               { icon: <Target />, title: "Business Archetypes", desc: "Over 500 pre-configured profiles tuning your output perfectly." },
               { icon: <Globe2 />, title: "Global CDN", desc: "Edge-routed delivery ensuring milliseconds of latency globally." },
               { icon: <Users2 />, title: "Role Dashboards", desc: "Tailored environments for Creators, Devs, and Business Owners." }
@@ -297,51 +297,58 @@ export default function Home() {
           <p className="text-white/50 max-w-2xl mx-auto">Secure, localized payments processed via Paystack.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
-            className="p-8 rounded-3xl border border-white/10 bg-[#0A0A0A]"
-          >
-            <h3 className="text-xl font-medium mb-2">Free Network</h3>
-            <p className="text-white/50 text-sm mb-6">For individual creators exploring motion.</p>
-            <div className="text-4xl font-bold mb-8">$0<span className="text-lg text-white/30 font-normal">/mo</span></div>
-            <ul className="flex flex-col gap-3 mb-8">
-              {['Access to basic codex', 'Standard Create tools', 'Community support'].map(f => (
-                <li key={f} className="flex items-center gap-2 text-sm text-white/70">
-                  <CheckCircle2 className="w-4 h-4 text-white/30" /> {f}
-                </li>
-              ))}
-            </ul>
-            <Link to="/auth" className="w-full py-3 rounded-full border border-white/20 hover:bg-white/5 transition-colors text-sm font-medium flex items-center justify-center">
-              Join Free
-            </Link>
-          </motion.div>
-          
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
-            className="p-8 rounded-3xl border border-white/20 bg-white/[0.02] relative overflow-hidden group flex flex-col"
-          >
+          {[
+            {
+              name: "Free Network",
+              desc: "For individual creators exploring motion.",
+              price: "$0",
+              features: ['Access to basic codex', 'Standard Create tools', 'Community support'],
+              buttonText: "Join Free",
+              buttonLink: "/auth",
+              isPro: false
+            },
+            {
+              name: "Enterprise Core",
+              desc: "For teams and creators shipping high-conversion assets.",
+              price: "$49",
+              features: ['Unlimited premium image generation', 'Access to 10k+ Codex', 'Global token editing', 'Priority Support'],
+              buttonText: "Upgrade via Paystack",
+              buttonLink: "/checkout",
+              isPro: true
+            }
+          ].map((tier, i) => (
             <motion.div 
-              animate={{ opacity: [0.3, 0.6, 0.3] }} 
-              transition={{ duration: 4, repeat: Infinity }}
-              className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent pointer-events-none" 
-            />
-            <div className="absolute top-0 right-8 px-3 py-1 bg-white text-black text-xs font-bold rounded-b-lg">
-              CREATOR / PRO
-            </div>
-            <h3 className="text-xl font-medium mb-2 text-white">Enterprise Core</h3>
-            <p className="text-white/50 text-sm mb-6">For teams and creators shipping high-conversion assets.</p>
-            <div className="text-4xl font-bold mb-8 text-white">$49<span className="text-lg text-white/50 font-normal">/mo</span></div>
-            <ul className="flex flex-col gap-3 mb-8 flex-1">
-              {['Unlimited premium image generation', 'Access to 10k+ Codex', 'Global token editing', 'Paystack API Integration'].map(f => (
-                <li key={f} className="flex items-center gap-2 text-sm text-white/90">
-                  <Sparkles className="w-4 h-4 text-purple-400" /> {f}
-                </li>
-              ))}
-            </ul>
-            <button className="w-full py-3 rounded-full bg-white text-black hover:bg-white/90 transition-colors text-sm font-medium relative z-10">
-              Upgrade via Paystack
-            </button>
-          </motion.div>
+              key={tier.name}
+              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 + (i * 0.1) }}
+              className={`p-8 rounded-3xl border relative overflow-hidden group flex flex-col ${tier.isPro ? 'border-white/20 bg-white/[0.02]' : 'border-white/10 bg-[#0A0A0A]'}`}
+            >
+              {tier.isPro && (
+                <>
+                  <motion.div 
+                    animate={{ opacity: [0.3, 0.6, 0.3] }} 
+                    transition={{ duration: 4, repeat: Infinity }}
+                    className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent pointer-events-none" 
+                  />
+                  <div className="absolute top-0 right-8 px-3 py-1 bg-white text-black text-xs font-bold rounded-b-lg">
+                    CREATOR / PRO
+                  </div>
+                </>
+              )}
+              <h3 className={`text-xl font-medium mb-2 ${tier.isPro ? 'text-white' : ''}`}>{tier.name}</h3>
+              <p className="text-white/50 text-sm mb-6">{tier.desc}</p>
+              <div className={`text-4xl font-bold mb-8 ${tier.isPro ? 'text-white' : ''}`}>{tier.price}<span className={`text-lg font-normal ${tier.isPro ? 'text-white/50' : 'text-white/30'}`}>/mo</span></div>
+              <ul className="flex flex-col gap-3 mb-8 flex-1">
+                {tier.features.map(f => (
+                  <li key={f} className={`flex items-center gap-2 text-sm ${tier.isPro ? 'text-white/90' : 'text-white/70'}`}>
+                    {tier.isPro ? <Sparkles className="w-4 h-4 text-purple-400" /> : <CheckCircle2 className="w-4 h-4 text-white/30" />} {f}
+                  </li>
+                ))}
+              </ul>
+              <Link to={tier.buttonLink} className={`w-full py-3 rounded-full transition-colors text-sm font-medium flex items-center justify-center relative z-10 ${tier.isPro ? 'bg-white text-black hover:bg-white/90' : 'border border-white/20 hover:bg-white/5'}`}>
+                {tier.buttonText}
+              </Link>
+            </motion.div>
+          ))}
         </div>
       </section>
       

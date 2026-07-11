@@ -11,6 +11,7 @@ import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 import Auth from './pages/Auth';
 import Terms from './pages/Terms';
+import Checkout from './pages/Checkout';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="dashboard/*" element={<Dashboard />} />
             <Route path="admin" element={<Admin />} />
             <Route path="auth" element={<Auth />} />
+            <Route path="checkout" element={<Checkout />} />
             <Route path="terms" element={<Terms />} />
           </Route>
         </Routes>

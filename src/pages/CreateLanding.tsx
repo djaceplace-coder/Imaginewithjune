@@ -75,7 +75,7 @@ export default function CreateLanding() {
           className="relative z-10 max-w-4xl"
         >
           <motion.div variants={variants.fadeInUpSmall} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-purple-400 mb-8">
-            <Sparkles className="w-3 h-3" /> NANO BANANA ENGINE ACTIVE
+            <Sparkles className="w-3 h-3" /> JUNE ENGINE ACTIVE
           </motion.div>
           <motion.h1 variants={variants.fadeInUp} className="text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-tight">
             The Ultimate <br/> <motion.span 
@@ -99,7 +99,7 @@ export default function CreateLanding() {
         </motion.div>
       </section>
 
-      {/* 2. Visual Showcase (Simulated Nano Banana Output) */}
+      {/* 2. Visual Showcase (Simulated Engine Output) */}
       <section className="px-6 pb-24 relative z-10">
         <motion.div 
           initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
@@ -121,7 +121,7 @@ export default function CreateLanding() {
         <div className="flex w-max animate-[marquee_20s_linear_infinite] opacity-30">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="flex items-center gap-20 px-10">
-              {['HUGGING FACE', 'NANO BANANA', 'SUPABASE', 'MOTION', 'EDGE NETWORKS', 'GLOBAL CDN'].map(tech => (
+              {['HUGGING FACE', 'JUNE ENGINE', 'SUPABASE', 'MOTION', 'EDGE NETWORKS', 'GLOBAL CDN'].map(tech => (
                 <span key={tech} className="text-xl font-bold font-mono tracking-widest">{tech}</span>
               ))}
             </div>

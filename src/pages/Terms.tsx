@@ -33,7 +33,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-semibold mb-4 text-white">2. Generated Content Ownership & Licensing</h2>
             <p className="mb-4">
-              Content generated via our Create tools (including AI image generation powered by Hugging Face / Google Nano Banana) 
+              Content generated via our Create tools (including AI image generation powered by June Engine) 
               is licensed to the user for commercial use, subject to the tier of their subscription.
             </p>
             <p>

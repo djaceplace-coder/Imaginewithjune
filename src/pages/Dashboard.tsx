@@ -111,7 +111,7 @@ export default function Dashboard() {
                       </div>
                       <div>
                         <div className="font-medium">Boutique Skincare Packaging - Var {i}</div>
-                        <div className="text-xs text-white/50">Generated via Nano Banana Core</div>
+                        <div className="text-xs text-white/50">Generated recently</div>
                       </div>
                     </div>
                   </div>
