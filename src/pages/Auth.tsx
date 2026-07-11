@@ -1,0 +1,177 @@
+import { motion } from 'motion/react';
+import { variants } from '../config/motion';
+import { ArrowRight, UserCircle2, Briefcase, Sparkles, Code, Palette, PenTool } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+export default function Auth() {
+  const [step, setStep] = useState(1);
+  const [authType, setAuthType] = useState<'signin' | 'signup'>('signin');
+  const [selectedRole, setSelectedRole] = useState<'user' | 'creator' | 'business'>('creator');
+  const [creationIntent, setCreationIntent] = useState<'code' | 'design' | 'copy'>('design');
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
+  const handleComplete = () => {
+    // Save creation intent to local storage for the dashboard to pick up
+    localStorage.setItem('junestudios_creation_intent', creationIntent);
+    login(authType === 'signin' ? 'creator' : selectedRole);
+    navigate('/dashboard');
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white flex items-center justify-center p-6">
+      <motion.div 
+        variants={variants.fadeInScale}
+        initial="hidden"
+        animate="show"
+        className="w-full max-w-md p-8 rounded-3xl border border-white/10 bg-[#0E0E0E] shadow-2xl relative overflow-hidden"
+      >
+        <div className="absolute top-0 left-0 w-full h-1 bg-white/5">
+          <motion.div 
+            className="h-full bg-purple-500"
+            initial={{ width: '0%' }}
+            animate={{ width: `${(step / (authType === 'signup' ? 3 : 1)) * 100}%` }}
+          />
+        </div>
+
+        {step === 1 && (
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <h2 className="text-2xl font-bold mb-2 tracking-tight">
+              {authType === 'signin' ? 'Welcome back' : 'Join the Network'}
+            </h2>
+            <p className="text-white/50 text-sm mb-8">
+              {authType === 'signin' ? 'Enter your credentials to continue.' : 'Create an account to access the matrix.'}
+            </p>
+
+            <div className="space-y-4 mb-8">
+              <input 
+                type="text" 
+                placeholder="Email or Phone Number" 
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30"
+              />
+              <input 
+                type="password" 
+                placeholder="Password" 
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white/30"
+              />
+              {authType === 'signin' && (
+                <div className="text-right">
+                  <button className="text-xs text-white/40 hover:text-white transition-colors">
+                    Forgot password?
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <button 
+              onClick={() => authType === 'signin' ? handleComplete() : setStep(2)}
+              className="w-full py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
+            >
+              {authType === 'signin' ? 'Sign In' : 'Continue'} <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <div className="mt-6 text-center text-sm text-white/50">
+              {authType === 'signin' ? "Don't have an account? " : "Already have an account? "}
+              <button 
+                onClick={() => { setAuthType(authType === 'signin' ? 'signup' : 'signin'); setStep(1); }}
+                className="text-white hover:underline font-medium"
+              >
+                {authType === 'signin' ? 'Sign up' : 'Sign in'}
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {step === 2 && authType === 'signup' && (
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+            <h2 className="text-2xl font-bold mb-2 tracking-tight">Your Intent</h2>
+            <p className="text-white/50 text-sm mb-8">
+              How will you use JuneStudios? We will configure your dashboard.
+            </p>
+
+            <div className="space-y-3 mb-8">
+              {[
+                { id: 'user', icon: <UserCircle2 className="w-5 h-5"/>, label: 'Daily User', desc: 'Explore and save prompts.' },
+                { id: 'creator', icon: <Sparkles className="w-5 h-5"/>, label: 'Creator', desc: 'Generate assets & mint prompts.' },
+                { id: 'business', icon: <Briefcase className="w-5 h-5"/>, label: 'Business Owner', desc: 'Build and deploy branded nodes.' },
+              ].map(role => (
+                <button 
+                  key={role.id} 
+                  onClick={() => setSelectedRole(role.id as any)}
+                  className={`w-full p-4 rounded-xl border transition-colors flex items-center gap-4 text-left ${selectedRole === role.id ? 'border-purple-500 bg-purple-500/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
+                >
+                  <div className={selectedRole === role.id ? 'text-purple-400' : 'text-white/70'}>{role.icon}</div>
+                  <div>
+                    <div className="font-medium text-sm">{role.label}</div>
+                    <div className="text-xs text-white/40">{role.desc}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex gap-3">
+              <button 
+                onClick={() => setStep(1)}
+                className="px-4 py-3 rounded-xl border border-white/10 text-white/50 hover:text-white transition-colors"
+              >
+                Back
+              </button>
+              <button 
+                onClick={() => setStep(3)}
+                className="flex-1 py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
+              >
+                Next Step <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {step === 3 && authType === 'signup' && (
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+            <h2 className="text-2xl font-bold mb-2 tracking-tight">What to Create?</h2>
+            <p className="text-white/50 text-sm mb-8">
+              What do you want to build first? We'll prioritize these tools.
+            </p>
+
+            <div className="space-y-3 mb-8">
+              {[
+                { id: 'design', icon: <Palette className="w-5 h-5"/>, label: 'Brand & Visuals', desc: 'Generate logos, packaging, and product shots.' },
+                { id: 'copy', icon: <PenTool className="w-5 h-5"/>, label: 'Content & Copy', desc: 'Write emails, manifestos, and social drops.' },
+                { id: 'code', icon: <Code className="w-5 h-5"/>, label: 'Motion & UI', desc: 'Deploy animated React components.' },
+              ].map(intent => (
+                <button 
+                  key={intent.id} 
+                  onClick={() => setCreationIntent(intent.id as any)}
+                  className={`w-full p-4 rounded-xl border transition-colors flex items-center gap-4 text-left ${creationIntent === intent.id ? 'border-purple-500 bg-purple-500/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}
+                >
+                  <div className={creationIntent === intent.id ? 'text-purple-400' : 'text-white/70'}>{intent.icon}</div>
+                  <div>
+                    <div className="font-medium text-sm">{intent.label}</div>
+                    <div className="text-xs text-white/40">{intent.desc}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex gap-3">
+              <button 
+                onClick={() => setStep(2)}
+                className="px-4 py-3 rounded-xl border border-white/10 text-white/50 hover:text-white transition-colors"
+              >
+                Back
+              </button>
+              <button 
+                onClick={handleComplete}
+                className="flex-1 py-3 rounded-xl bg-white text-black font-medium hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
+              >
+                Complete Setup <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </motion.div>
+    </div>
+  );
+}
